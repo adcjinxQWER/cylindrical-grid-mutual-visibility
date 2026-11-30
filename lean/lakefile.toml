@@ -1,0 +1,12 @@
+name = "cylinder_visibility"
+version = "0.1.0"
+defaultTargets = ["CylinderProof"]
+
+[[lean_lib]]
+name = "CylinderProof"
+roots = [
+  "Cylinder", "Certificates", "Distance", "Separation", "Upper", "Threshold",
+  "Rectangle", "Chart", "Criterion", "Layout", "Bands", "PlainZero", "PlainOne",
+  "JoinedOne", "JoinedTwo", "CappedTwo", "Small", "ShortCases", "FiniteTheorem",
+  "Main", "Audit"
+]

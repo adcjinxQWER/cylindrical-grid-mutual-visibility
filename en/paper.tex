@@ -1,0 +1,255 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[a4paper,left=29mm,right=29mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\cyl}[2]{P_{#1}\mathbin{\square}C_{#2}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cycd}{d_t}
+\newcommand{\hminus}{h_-}
+\newcommand{\hplus}{h_+}
+\hypersetup{pdftitle={The mutual-visibility number of cylindrical grids},pdfauthor={ZeroLing},pdfsubject={A constructive proof of Conjecture 2.6 of Korze and Vesel}}
+\title[Mutual visibility on cylindrical grids]{The mutual-visibility number of cylindrical grids}
+\author[ZeroLing]{ZeroLing}
+\thanks{ZeroLing initiated and maintains this project. Codex developed the proof, drafted the manuscript and produced the Lean formalization.}
+\date{November 30, 2026}
+\begin{document}
+\begin{abstract}
+For all integers $s\ge1$ and $t\ge12$, we prove that the mutual-visibility number of $\cyl{s}{t}$ is $\min\{3s,2t\}$. The upper bound follows by counting marked vertices in each row and column. To attain it, we reduce visibility on the cylinder to a known rectangular-grid lemma and construct marked sets according to $t\bmod3$. For $t\ge18$, constructions at two threshold heights suffice for every height. For $12\le t\le17$, we give finite certificates that can be checked one pair at a time.
+\end{abstract}
+\maketitle
+
+\section{The problem and its two threshold heights}\label{sec:main}
+Let $P_s$ be the path on $s$ vertices and $C_t$ the cycle on $t$ vertices. Write the vertices of $\cyl{s}{t}$ as $(i,a)$ with $0\le i<s$ and $a\in\Z/t\Z$. A row has fixed $i$ and a column has fixed $a$. A vertical edge joins successive rows and a horizontal edge joins successive columns modulo $t$. For representatives in $\{0,\ldots,t-1\}$ put
+\[
+ \cycd(a,b)=\min\{|a-b|,\,t-|a-b|\}.
+\]
+Then $\dist((i,a),(j,b))=|i-j|+\cycd(a,b)$. A subset $M$ of the vertex set of a graph $G$ is a \emph{mutual-visibility set} if every two distinct vertices of $M$ are joined by a shortest path whose internal vertices lie outside $M$. Its maximum cardinality is the \emph{mutual-visibility number} $\mu(G)$.
+
+\begin{theorem}\label{thm:main}
+For all integers $s\ge1$ and $t\ge12$,
+\[
+ \mu(\cyl{s}{t})=\min\{3s,\,2t\}.
+\]
+\end{theorem}
+For $s\ge2$, the path convention in the original paper, this is Conjecture~2.6 of Kor\v{z}e and Vesel, first posted in 2023. The formula includes the single row $s=1$. Kor\v{z}e and Vesel proved the upper bound and equality for $s+1\ge t\ge6$, and reported the cases $12\le t\le17$ \cite[Proposition~2.1, Theorem~2.4 and Conjecture~2.6]{KV}. The conjecture on ordinary mutual visibility also appears in later work on fault-tolerant mutual visibility \cite{fault}.
+
+\begin{lemma}[Upper bound and threshold heights]\label{lem:threshold}
+The upper bound is
+\[\mu(\cyl{s}{t})\le\min\{3s,2t\}.\] For fixed $t\ge12$, let $\hminus=\lfloor2t/3\rfloor$ and $\hplus=\lceil2t/3\rceil$. It suffices to find a mutual-visibility set with three marks per row at height $\hminus$, and one with $2t$ marks at height $\hplus$.
+\end{lemma}
+\begin{proof}
+Among three marks in one column the unique shortest path between the outer two passes through the middle one. Among four marks in cyclic order in one row, both arcs from the first to the third contain another mark. Leaving and returning to that row adds at least two steps. Thus each column holds at most two marks and each row at most three.
+
+If $s\le\hminus$, retain $s$ consecutive rows from the first construction. The row coordinate of a shortest path is monotone, since any reversal increases its length. A witnessing path whose endpoints survive therefore stays inside the retained rows. If $s\ge\hplus$, add empty rows to the second construction. The old paths still witness visibility because endpoint distances are unchanged. The two threshold heights differ by at most one.
+\end{proof}
+
+\section{Applying the rectangular criterion to a cylinder}\label{sec:criterion}
+\begin{lemma}[Cylinder criterion]\label{lem:criterion}
+Let $M\subseteq V(\cyl{s}{t})$ satisfy the following conditions.
+\begin{enumerate}
+\item Each column has at most two marks. The closed row intervals of the twice-marked columns have a common point whenever there are such columns.
+\item Any two marks in the same row have cyclic distance greater than $t/4$.
+\item Distinct marks have graph distance at least three.
+\end{enumerate}
+Then $M$ is a mutual-visibility set.
+\end{lemma}
+\begin{proof}
+Two marks in one column can be joined along that column. In one row, a shortest arc has length at most $t/2$. An internal mark would divide it into two arcs each longer than $t/4$. Now take endpoints in different rows and columns, choose a shortest column arc of length $L=\cycd(a,b)$, and unroll its $L+1$ columns with all rows to form a rectangular grid.
+
+Each row retains at most two marks, since two successive gaps between three marks would have total length greater than $L$. In a twice-marked row, the horizontal interval has length greater than $t/4\ge L/2$ and so contains the midpoint of $[0,L]$. All twice-marked columns retain their common interval point. Distances in the rectangle are at least the corresponding cylinder distances.
+
+Lemma~1.2 of \cite{KV} gives mutual visibility in a rectangular grid when each row and column has at most two marks, the intervals of the twice-marked rows intersect pairwise, those of the twice-marked columns intersect pairwise, and distinct marks are at distance at least three. All four hypotheses hold. The resulting path has length $|i-j|+L$, the cylinder distance, and its interior avoids every other mark.
+\end{proof}
+
+\paragraph*{The rectangle paths used in the formal proof}
+Unroll the rows between the endpoints along one shortest column arc and orient the coordinates so the endpoints are $(0,0)$ and $(W,H)$. Regard the other marks as obstacles. Starting at $(0,0)$, move right whenever possible. If an obstacle occupies $(x+1,y)$, move up to $(x,y+1)$ and then right to $(x+1,y+1)$. These vertices are at distances two and one from the obstacle and hence are free. Let $i$ denote the obstacle column that triggers the first departure from the bottom row. If an obstacle later blocks progress on the top row, its column $j$ must exceed $i$. The marked bottom and top intervals $[0,i]$ and $[j,W]$ would be disjoint. Thus every column $x$ is reached. Let $f(x)$ be the row on first reaching it.
+
+Working back from $(W,H)$, prefer a downward step and detour left when blocked. Intersection of the twice-marked column intervals shows, in the same way, that every row $y$ is reached. Let $g(y)$ be its first arrival column. Both $f$ and $g$ are nondecreasing in the original coordinates. Iterating $g\circ f$ from zero gives a bounded nondecreasing sequence of integers and hence a fixed point $x=g(f(x))$. The paths meet at $(x,f(x))$. Joining the corresponding segments gives a monotone path of length $W+H$ avoiding all other marks.
+
+\section{Large circumferences}\label{sec:large}
+Write $t=3k+r$ with $r\in\{0,1,2\}$. Here $t\ge18$, so $k\ge6$. Each ordinary row has three marks and a label $j\in\{0,\ldots,k-1\}$. Table~\ref{tab:blocks} lists the occupied columns.
+\begin{table}[htbp]\centering
+\caption{Occupied columns in ordinary rows and in the joining row}\label{tab:blocks}
+\small
+\begin{tabular}{c@{\quad}lll}
+\toprule
+$r$ & $B_j$ & $A_j$ & $M_0$ (joining row)\\
+\midrule
+0 & $\{j,j+k,j+2k\}$ & --- & ---\\
+1 & $\{j,j+k,j+2k\}$ & $\{j,j+k+1,j+2k+1\}$ & $\{k,3k\}$\\
+2 & $\{j,j+k+1,j+2k+2\}$ & $\{j+1,j+k+1,j+2k+2\}$ & $\{0,k,2k+1\}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Order the labels cyclically. For odd $k$ take $2i\bmod k$ for $0\le i<k$. For even $k$ take
+\[
+ (0,2,\ldots,k-2,\;1,\;k-1,k-3,\ldots,3).
+\]
+Cut the cycle just before label $4$ to obtain a permutation $\pi$. It starts at $4$ and ends at $0,2$. Write $b$ for its second label, so $b\ne0$. Consecutive cyclic labels differ by neither zero nor $\pm1\bmod k$. For odd $k$ the step is two. For even $k$ the two joins $k-2\to1$ and $3\to0$ have cyclic distance three and the other steps have distance two.
+
+Reading the rows $A_j$ or $B_j$ in order $\pi$ gives a block $A$ or $B$. Write $M$ for the joining row with column set $M_0$. For $r=2$ also use the singleton row $E=\{2k+1\}$. Read each word from left to right, from top row to bottom row.
+\begin{equation}\label{eq:layout}
+\begin{array}{c|ccc}
+    r&0&1&2\\ \hline
+    \hminus\text{ rows}&BB&BB&AMB\\
+    \hplus\text{ rows}&BB&AMB&EAMB
+\end{array}
+\end{equation}
+
+\begin{lemma}[Counts and intervals]\label{lem:blocks}
+The layouts in \eqref{eq:layout} have $3\hminus$ and $2t$ marks at their respective heights and satisfy the first two conditions of Lemma~\ref{lem:criterion}.
+\end{lemma}
+\begin{proof}
+Within a block no two rows use the same column. In $BB$ the interval of every twice-marked column crosses the cut between blocks. For $r=1$, block $A$ omits only column $k$ and block $B$ omits only $3k$. Row $M$ fills each once. Every column now has two marks, and its interval contains the row index of $M$.
+
+For $r=2$, block $A$ omits $0,2k+1$ and block $B$ omits $k,2k+1$. In $EAMB$, row $M$ fills $0,k,2k+1$ and $E$ fills $2k+1$ again. Each column has two marks whose interval contains the row index of $M$. Removing $E$ and indexing the remaining rows from zero gives $\hminus$ rows with three marks each. For $r=0$ every column of $BB$ has two marks. The shorter $BB$ layout for $r=1$ has $2k$ rows, each with three marks. This proves the counts.
+
+Consecutive cyclic gaps in an ordinary row are at least $k$ and the cyclic distance between any two marks of the joining row is also at least $k$. Since $k>(3k+2)/4\ge t/4$, the row spacing condition holds.
+\end{proof}
+
+\begin{lemma}[Separation]\label{lem:seams}
+In each layout of \eqref{eq:layout}, distinct marks have graph distance at least three.
+\end{lemma}
+\begin{proof}
+Within a row the distance is at least $k$ by the preceding count of cyclic gaps. Row differences of at least three suffice automatically. Thus we need cyclic column distance at least two across adjacent rows, and disjoint column sets across rows two apart.
+
+Reading the occupied columns of a $B$ block around the cycle gives three copies of the label sequence $0,\ldots,k-1$, possibly separated by empty columns. Adjacent occupied columns have labels differing by $\pm1\bmod k$ if the columns are adjacent on the cylinder. Consecutive labels of $\pi$ avoid these differences and different rows have disjoint column sets. Block $A$, where used, is $B$ translated by $k+1$ columns. For $BB$ the cyclic order is repeated twice, and labels two positions apart across the join are distinct as $k\ge6$.
+
+At an $AMB$ join, the five consecutive rows are $A_0,A_2,M,B_4,B_b$. Write $\delta(X,Y)$ for the least cyclic distance between a column in $X$ and a column in $Y$. Substitution from Table~\ref{tab:blocks} gives
+\[
+\begin{array}{c|cc|cc}
+ r&A_2&B_4&\delta(A_2,M_0)&\delta(M_0,B_4)\\ \hline
+ 1&\{2,k+3,2k+3\}&\{4,k+4,2k+4\}&\ge3&\ge\min(4,k-4)\\
+ 2&\{3,k+3,2k+4\}&\{4,k+5,2k+6\}&\ge3&\ge\min(4,k-4).
+\end{array}
+\]
+The last bound is at least two. The row pairs two apart are $(A_0,M_0),(A_2,B_4),(M_0,B_b)$. The first is disjoint by Table~\ref{tab:blocks}, the second by the displayed column sets, and the third because only $B_0$ can meet $M_0$ and $b\ne0$. At the top of $EAMB$, $E=\{2k+1\}$ and $A_4=\{5,k+5,2k+6\}$, so $\delta(E,A_4)\ge\min(5,k-4)\ge2$. The entire block $A$ omits $2k+1$, giving $E\cap A_b=\varnothing$.
+\end{proof}
+
+\begin{proposition}\label{prop:large}
+Theorem~\ref{thm:main} holds for every $s\ge1$ and $t\ge18$.
+\end{proposition}
+\begin{proof}
+Lemmas~\ref{lem:blocks} and \ref{lem:seams} verify the cylinder criterion for each layout. Lemma~\ref{lem:threshold} then gives the result.
+\end{proof}
+
+\begin{figure}[htbp]
+\begin{center}
+\setlength{\unitlength}{0.67mm}
+\begin{picture}(160,58)
+{\linethickness{0.14pt}
+\multiput(10,12)(0,3){14}{\line(1,0){141}}
+\multiput(14,12)(7,0){20}{\line(0,1){39}}}
+\put(105,51){\circle*{1.85}}
+\put(49,48){\circle*{1.85}}
+\put(91,48){\circle*{1.85}}
+\put(140,48){\circle*{1.85}}
+\put(28,45){\circle*{1.85}}
+\put(70,45){\circle*{1.85}}
+\put(119,45){\circle*{1.85}}
+\put(56,42){\circle*{1.85}}
+\put(98,42){\circle*{1.85}}
+\put(147,42){\circle*{1.85}}
+\put(42,39){\circle*{1.85}}
+\put(84,39){\circle*{1.85}}
+\put(133,39){\circle*{1.85}}
+\put(21,36){\circle*{1.85}}
+\put(63,36){\circle*{1.85}}
+\put(112,36){\circle*{1.85}}
+\put(35,33){\circle*{1.85}}
+\put(77,33){\circle*{1.85}}
+\put(126,33){\circle*{1.85}}
+\put(14,30){\circle*{1.85}}
+\put(56,30){\circle*{1.85}}
+\put(105,30){\circle*{1.85}}
+\put(42,27){\circle*{1.85}}
+\put(91,27){\circle*{1.85}}
+\put(140,27){\circle*{1.85}}
+\put(21,24){\circle*{1.85}}
+\put(70,24){\circle*{1.85}}
+\put(119,24){\circle*{1.85}}
+\put(49,21){\circle*{1.85}}
+\put(98,21){\circle*{1.85}}
+\put(147,21){\circle*{1.85}}
+\put(35,18){\circle*{1.85}}
+\put(84,18){\circle*{1.85}}
+\put(133,18){\circle*{1.85}}
+\put(14,15){\circle*{1.85}}
+\put(63,15){\circle*{1.85}}
+\put(112,15){\circle*{1.85}}
+\put(28,12){\circle*{1.85}}
+\put(77,12){\circle*{1.85}}
+\put(126,12){\circle*{1.85}}
+\put(5,50){\makebox(0,0)[r]{\scriptsize 0}}
+\put(5,30){\makebox(0,0)[r]{\scriptsize 7}}
+\put(5,12){\makebox(0,0)[r]{\scriptsize 13}}
+\put(14,6){\makebox(0,0){\scriptsize 0}}
+\put(49,6){\makebox(0,0){\scriptsize 5}}
+\put(84,6){\makebox(0,0){\scriptsize 10}}
+\put(119,6){\makebox(0,0){\scriptsize 15}}
+\put(147,6){\makebox(0,0){\scriptsize 19}}
+\end{picture}
+\end{center}
+\caption{The cylinder with 14 rows and circumference 20, cut between columns 19 and 0. Here $k=6$, $\pi=(4,1,5,3,0,2)$, and $EAMB$ has 40 marks.}\label{fig:example}
+\end{figure}
+
+\section{Small circumferences and finite certificates}\label{sec:finite}
+Kor\v{z}e and Vesel report the cases $12\le t\le17$ just before Conjecture~2.6 \cite{KV}. Table~\ref{tab:small} gives eight witnesses using the column sets of Table~\ref{tab:blocks} and the indicated label orders. For $r=2$ the shorter witness is obtained by removing the first row of $EAMB$.
+\begin{table}[htbp]\centering
+\caption{Finite witnesses and numbers of unordered pairs}\label{tab:small}
+\small
+\begin{tabular}{rclrrr}
+\toprule
+$t$&Layout&Label order&Rows&Marks&Pairs\\
+\midrule
+12&$BB$&0,1,3,2&8&24&276\\
+13&$BB$&0,1,3,2&8&24&276\\
+13&$AMB$&0,2,1,3&9&26&325\\
+14&$EAMB$&0,2,3,1&10&28&378\\
+15&$BB$&0,1,2,4,3&10&30&435\\
+16&$BB$&0,1,2,4,3&10&30&435\\
+16&$AMB$&0,1,3,4,2&11&32&496\\
+17&$EAMB$&0,1,3,4,2&12&34&561\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Finite pair checks]\label{lem:finite}
+Each of the eight sets in Table~\ref{tab:small} is a mutual-visibility set in its cylinder.
+\end{lemma}
+\begin{proof}
+Given marked vertices $u=(a,c)$ and $v=(b,d)$, interchange them if necessary so that $a\le b$. Let $L=\cycd(c,d)$ and $h=b-a$. For each sign $\epsilon\in\{-1,1\}$ satisfying $c+\epsilon L\equiv d\bmod t$, map $(i,j)$ in $[0,h]\times[0,L]$ to $(a+i,c+\epsilon j\bmod t)$. All marks except the two endpoints are obstacles. Set $R_{0,0}=1$, take values outside the rectangle to be zero, and at the other vertices set
+\[
+ R_{i,j}=\mathbf1_{\{\text{vertex is free}\}}\bigl(R_{i-1,j}\lor R_{i,j-1}\bigr).
+\]
+Induction on $i+j$ shows that $R_{i,j}=1$ precisely when a monotone path from the origin reaches $(i,j)$ while avoiding the obstacles. A cylinder geodesic uses $h$ vertical steps of one sign and $L$ horizontal steps along a shortest arc. Thus the pair is mutually visible exactly when $R_{h,L}=1$ in at least one allowed direction. Opposite columns permit both directions. For $L=0$ both signs give the same column path.
+
+The accompanying script \texttt{scripts/check\_small.py} evaluates the recurrence for all $3\,182$ unordered pairs in the table. It verifies the displayed sizes and finds a witnessing path for every pair. The Lean development also supplies each pair with a concrete path and checks its edges, internal vertices and shortest length.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $t\ge18$ apply Proposition~\ref{prop:large}. For $12\le t\le17$ Lemma~\ref{lem:finite} supplies the threshold layouts. When $r=2$, removing the singleton row leaves three marks in each row and preserves visibility by the truncation argument of Lemma~\ref{lem:threshold}. Applying that lemma gives all heights.
+\end{proof}
+
+\paragraph*{Formal verification}
+The Lean 4.19.0 development defines shortest paths using the edges and walks of the graph. Its main declaration is
+\begin{center}\small\ttfamily Cylinder.mutualVisibilityNumber\_eq\end{center}
+and includes the upper bound and the construction attaining it. For large circumferences it proves the rectangle-path argument and checks the block constructions. For small circumferences the kernel checks the path certificates. Only Lean's bundled libraries are required. See the accompanying Lean directory for reproduction instructions. This manuscript awaits independent peer review.
+
+\begin{thebibliography}{9}
+\bibitem{KV}
+D. Kor\v{z}e and A. Vesel, \emph{Mutual-visibility sets in Cartesian products of paths and cycles},
+Results Math. \textbf{79} (2024), article 116.
+\href{https://doi.org/10.1007/s00025-024-02139-x}{doi:10.1007/s00025-024-02139-x}.
+\href{https://arxiv.org/abs/2309.15201}{arXiv:2309.15201}, submitted September 26, 2023.
+\bibitem{fault}
+S. Cicerone, G. Di Stefano, S. Klav\v{z}ar and G. Zhang,
+\emph{Fault-tolerant mutual-visibility: Complexity and solutions for grid-like networks},
+Networks (2026). \href{https://doi.org/10.1002/net.70074}{doi:10.1002/net.70074}.
+\end{thebibliography}
+\end{document}

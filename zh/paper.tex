@@ -1,0 +1,358 @@
+% Compile with XeLaTeX twice, or with Tectonic. The text is UTF-8.
+% Lean companion: ../lean/Main.lean. Rebuild from ../lean with lake build.
+\documentclass[11pt,a4paper]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[no-math]{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{SimSun}
+  {\setCJKmainfont[BoldFont=SimHei]{SimSun}}
+  {\IfFontExistsTF{Noto Serif CJK SC}
+     {\setCJKmainfont{Noto Serif CJK SC}}
+     {\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}}
+\usepackage[a4paper,left=29mm,right=29mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{booktabs}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\baselinestretch}{1.065}
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newcommand{\cyl}[2]{P_{#1}\mathbin{\square}C_{#2}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cycd}{d_t}
+\newcommand{\hminus}{h_-}
+\newcommand{\hplus}{h_+}
+\newcommand{\kvname}{Kor\v{z}e--Vesel}
+\hypersetup{pdfauthor={ZeroLing},pdftitle={圆柱网格的互可见数},pdfsubject={Korže–Vesel 猜想 2.6 的构造性证明}}
+\title[圆柱网格的互可见数]{圆柱网格的互可见数\\[2pt]
+  {\normalsize \kvname\ 猜想 2.6 的构造性证明}}
+\author[ZeroLing]{ZeroLing}
+\thanks{ZeroLing 发起并维护本项目。Codex 完成证明推导、手稿撰写与 Lean 形式化。}
+\date{2026 年 11 月 30 日}
+\begin{document}
+
+\begin{abstract}
+给定正整数 $s$ 和整数 $t\ge12$，我们证明圆柱网格 $\cyl{s}{t}$ 的互可见数恰为
+$\min\{3s,2t\}$。上界由每行和每列上的点数限制给出。为达到上界，我们先把圆柱上的
+可见性归约到一个已有的矩形引理，再按 $t$ 模 $3$ 构造点集。
+对 $t\ge18$，两个临界高度的统一构造即可覆盖所有高度。
+对 $12\le t\le17$，给出可逐对重算的有限证书。
+\end{abstract}
+\maketitle
+
+\section{问题与主定理}\label{sec:main}
+记 $P_s$ 为有 $s$ 个顶点的路，$C_t$ 为有 $t$ 个顶点的圈。
+圆柱 $\cyl{s}{t}$ 的顶点记成 $(i,a)$，其中 $0\le i<s$ 且 $a\in\Z/t\Z$。
+固定 $i$ 得一行，固定 $a$ 得一列。纵向相邻的行和横向相邻的列分别以一条边连接，
+列号按模 $t$ 计算。对列号在 $\{0,\dots,t-1\}$ 中的代表元，置
+\[
+   \cycd(a,b)=\min\{|a-b|,\,t-|a-b|\}.
+\]
+于是 $\dist((i,a),(j,b))=|i-j|+\cycd(a,b)$。
+设 $M\subseteq V(G)$。若对任意不同的 $u,v\in M$，都存在一条从 $u$ 到 $v$ 的最短路，
+其内部顶点均不属于 $M$，则称 $M$ 为\textbf{互可见集}。其最大基数记作 $\mu(G)$。
+
+\begin{theorem}\label{thm:main}
+对所有整数 $s\ge1$、$t\ge12$，有
+\[
+                 \mu(\cyl{s}{t})=\min\{3s,\,2t\}.
+\]
+\end{theorem}
+
+在原文约定的 $s\ge2$ 范围内，此式正是 Kor\v{z}e 与 Vesel 于 2023 年公开的猜想 2.6。这里也包括单行 $s=1$。
+他们给出了上界，证明了 $s+1\ge t\ge6$ 的等式，并报告了 $12\le t\le17$ 的情形。
+2026 年的一篇工作在讨论圆柱的容错互可见数时，再次列出了普通互可见数的这一猜想。
+\cite[命题~2.1、定理~2.4、猜想~2.6]{KV}\cite[圆柱网格部分]{fault}
+
+\begin{lemma}[上界与临界高度]\label{lem:threshold}
+恒有 $\mu(\cyl{s}{t})\le\min\{3s,2t\}$。对于固定的 $t\ge12$，令
+$\hminus=\lfloor 2t/3\rfloor$、$\hplus=\lceil 2t/3\rceil$。充分的两个构造为
+\begin{enumerate}
+\item 在 $\hminus$ 行中构造每行三点的互可见集；
+\item 在 $\hplus$ 行中构造大小为 $2t$ 的互可见集。
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+若一列中选了三点，两端之间唯一的最短路经过中间的点。
+若一行中依环序选了四点，第一点与第三点之间的两段圆弧均含其他选中点。
+离开该行再返回至少增加两步。故每列至多两点，每行至多三点。
+
+当 $s\le\hminus$ 时，从第一个构造中截取连续的 $s$ 行。一条圆柱最短路的行坐标
+从起点到终点单调，因为任何一次反向纵步都会增加路长。因此两端点留下时，它们的避障最短路
+也全部留下。当 $s\ge\hplus$ 时，给第二个构造添加空行。原有路径仍然可用，端点的距离公式
+也相同。两个临界高度相等或相差一，已经覆盖全部 $s$。
+\end{proof}
+
+\section{在圆柱上应用矩形引理}\label{sec:criterion}
+\begin{lemma}[圆柱判据]\label{lem:criterion}
+设 $M$ 是 $\cyl{s}{t}$ 中的一组点，满足以下条件。
+\begin{enumerate}
+\item 每列至多两点。对有两点的列，取其两行号之间的闭区间，所有这些区间有一个公共实数。没有此类列时该条件自动成立。
+\item 同一行任意两点的圆周距离严格大于 $t/4$。
+\item 任意两个不同点的图距离至少为 $3$。
+\end{enumerate}
+则 $M$ 互可见。
+\end{lemma}
+\begin{proof}
+同列端点可沿列相连。同一行的任意最短圆弧长至多 $t/2$。若弧内还包含选中点，则两个子弧
+各长于 $t/4$，与总长度矛盾。以下设两端点不同行也不同列。
+
+取两列间任一条长度为 $L=\cycd(a,b)\le t/2$ 的最短圆弧。
+保留所有行和弧上的 $L+1$ 列，沿该弧展开为矩形。
+每行至多留下两点；否则相邻的两个子弧总长会超过 $L$。
+若一行留下两点，它们的横向区间长度大于 $t/4\ge L/2$，
+因而必含区间 $[0,L]$ 的中点。每个双点列保留了原来两点，纵向区间仍有公共点。
+矩形中的距离至少等于对应圆柱距离。
+
+现在应用文献~\cite[引理~1.2]{KV}：矩形中若每行、每列各至多两点，双点行的横向区间
+两两相交，双点列的纵向区间两两相交，且不同点间的图距离至少为 $3$，则点集互可见。
+上述四项均已满足。所得矩形最短路的长度是 $|i-j|+L$，恰等于圆柱距离；
+它的内部也避开了原点集中的其余点。
+\end{proof}
+
+\paragraph*{形式化证明中的矩形路径}
+对不同行、不同列的两端点，将它们之间的行和一条最短圆弧展开，并按行进方向编号，
+使两端点成为矩形的 $(0,0)$ 和 $(W,H)$。其余标记视为障碍。从 $(0,0)$ 出发，
+每次优先向右。若 $(x+1,y)$ 被挡，就先向上到 $(x,y+1)$，再向右到 $(x+1,y+1)$。
+这两格距该障碍分别为 $2$ 和 $1$，故均无障碍。第一次离开底行时，记触发绕行的障碍列为 $i$。
+若以后在顶行再次遇到障碍，其列 $j$ 必大于 $i$。这样底行标记的区间 $[0,i]$ 与顶行标记的区间
+$[j,W]$ 不交，矛盾。因此可到达每一列 $x$，记首次到达时的行号为 $f(x)$。
+
+从 $(W,H)$ 反向出发，优先向下，遇障时先向左。由双点列的区间相交，同理可到达每一行 $y$，
+记首次到达时的列号为 $g(y)$。在原来的坐标下，$f$ 和 $g$ 都单调不减。
+从 $0$ 迭代整数区间 $[0,W]$ 上的单调映射 $g\circ f$，得到有界不减序列，
+终在某个 $x=g(f(x))$ 处稳定。两条路径在 $(x,f(x))$ 相遇。
+拼接第一条路径的前段和第二条反向路径的相应部分，得到长为 $W+H$ 的单调避障路径。
+
+\section{大周长的构造}\label{sec:large}
+写 $t=3k+r$，其中 $r\in\{0,1,2\}$。本节设 $t\ge18$，故 $k\ge6$。
+在每个普通行放三个点，行标签 $j$ 取 $0,1,\ldots,k-1$。
+表~\ref{tab:blocks} 的各集合均指一行之内的列号。
+
+\begin{table}[htbp]\centering
+\caption{普通行与连接行的列号}\label{tab:blocks}
+\small
+\begin{tabular}{c@{\quad}lll}
+\toprule
+$r$ & $B_j$ & $A_j$ & $M_0$（连接行）\\
+\midrule
+0 & $\{j,j+k,j+2k\}$ & --- & ---\\
+1 & $\{j,j+k,j+2k\}$ & $\{j,j+k+1,j+2k+1\}$ & $\{k,3k\}$\\
+2 & $\{j,j+k+1,j+2k+2\}$ & $\{j+1,j+k+1,j+2k+2\}$ & $\{0,k,2k+1\}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+给标签定一个循环顺序。若 $k$ 为奇数，按 $2i\bmod k$ 排列，$0\le i<k$。
+若 $k$ 为偶数，循环为
+\[
+        (0,2,\ldots,k-2,\;1,\;k-1,k-3,\ldots,3).
+\]
+从标签 $4$ 处切开此循环，得到排列 $\pi$。它以 $4$ 开头，以 $0,2$ 结尾；
+第二个标签记为 $b$，有 $b\ne0$。循环中相邻标签的差既不为 $0$，
+也不为 $\pm1\bmod k$。奇数时每步加 $2$；偶数时两个特殊接头 $k-2\to1$、
+$3\to0$ 的圆周间距均为 $3$，其余间距为 $2$。
+
+依次按 $\pi$ 读取 $A_j$ 或 $B_j$ 得到行块 $A$ 或 $B$。用字母 $M$ 表示列集为
+$M_0$ 的连接行；当 $r=2$ 时还使用一行 $E=\{2k+1\}$。
+字串从左至右指定从上至下的行块。所用布局为
+\begin{equation}\label{eq:layout}
+\begin{array}{c|ccc}
+    r&0&1&2\\ \hline
+    \hminus\text{ 行}&BB&BB&AMB\\
+    \hplus\text{ 行}&BB&AMB&EAMB
+\end{array}
+\end{equation}
+
+\begin{lemma}[点数与行列区间]\label{lem:blocks}
+式~\eqref{eq:layout} 中的布局分别具有 $3\hminus$ 与 $2t$ 个点，并满足引理~\ref{lem:criterion} 的前两项。
+\end{lemma}
+\begin{proof}
+每个块内部各行互不占用同一列。在 $BB$ 中，所有双点列都跨过两个块之间的分界。
+当 $r=1$ 时，$A$ 仅漏列 $k$，$B$ 仅漏列 $3k$。$M$ 各补一次，每列恰有两点，
+且两点间的行区间均包含 $M$ 的行号。
+当 $r=2$ 时，$A$ 漏列 $0,2k+1$，$B$ 漏列 $k,2k+1$。在 $EAMB$ 中，$M$ 补列
+$0,k,2k+1$，$E$ 再补列 $2k+1$。每列恰有两点，并仍跨过或接触 $M$。
+去掉 $E$ 并将余下各行从零重新编号后，所得 $\hminus$ 行各有三点。$r=0$ 时 $BB$ 每列两点；
+$r=1$ 的较矮布局 $BB$ 有 $2k$ 行，每行三点。这给出两种点数。
+各普通行相邻标记的圆弧长均至少为 $k$，连接行的两点间圆周距离也至少为 $k$。
+因 $k>(3k+2)/4\ge t/4$，行间距条件成立。
+\end{proof}
+
+\begin{lemma}[点距]\label{lem:seams}
+式~\eqref{eq:layout} 中任意两标记的图距离至少为 $3$。
+\end{lemma}
+\begin{proof}
+同行由引理~\ref{lem:blocks} 可知点距至少为 $k$。行号相差至少三时结论直接成立。
+只需检查相邻两行的列集之间圆周距离至少为 $2$，以及相隔两行的列集不交。
+
+在 $B$ 块内，各占用列沿环序读出的标签是三段相同的 $0,\ldots,k-1$，中间可有空列。
+相邻列若都被占用，其标签必相差 $\pm1\bmod k$；
+$\pi$ 的相邻标签避开这两个差值。任意不同行的列集还互不相交。
+$A$ 是 $B$ 沿圆周平移 $k+1$ 列，具有相同性质。对 $BB$ 用连续两遍相同的循环顺序，
+跨接头时相隔两个位置的标签也不同，因为 $k\ge6$。
+
+在 $AMB$ 接头，连续五行是 $A_0,A_2,M,B_4,B_b$。设
+$\delta(X,Y)=\min\{\cycd(x,y):x\in X,\,y\in Y\}$。由表~\ref{tab:blocks} 逐项代入，
+\[
+\begin{array}{c|cc|cc}
+ r&A_2&B_4&\delta(A_2,M_0)&\delta(M_0,B_4)\\ \hline
+ 1&\{2,k+3,2k+3\}&\{4,k+4,2k+4\}&\ge3&\ge\min(4,k-4)\\
+ 2&\{3,k+3,2k+4\}&\{4,k+5,2k+6\}&\ge3&\ge\min(4,k-4).
+\end{array}
+\]
+右端下界至少为 $2$。行号相差 $2$ 的三对为 $(A_0,M_0),(A_2,B_4),(M_0,B_b)$。
+第一对由表~\ref{tab:blocks} 可见不交，第二对由上式不交；第三对中只有 $B_0$ 能与
+$M_0$ 相交，而 $b\ne0$。
+最后，在 $EAMB$ 的顶部 $E=\{2k+1\}$、$A_4=\{5,k+5,2k+6\}$，因此
+$\delta(E,A_4)\ge\min(5,k-4)\ge2$。整块 $A$ 都漏掉列 $2k+1$，故 $E\cap A_b=\varnothing$。
+\end{proof}
+
+\begin{proposition}\label{prop:large}
+对所有 $t\ge18$ 和 $s\ge1$，定理~\ref{thm:main} 成立。
+\end{proposition}
+\begin{proof}
+由引理~\ref{lem:blocks} 与引理~\ref{lem:seams}，各布局满足引理~\ref{lem:criterion}，
+从而互可见。应用引理~\ref{lem:threshold} 即得结论。
+\end{proof}
+
+\begin{figure}[htbp]
+\begin{center}
+\setlength{\unitlength}{0.67mm}
+\begin{picture}(160,58)
+{\linethickness{0.14pt}
+\multiput(10,12)(0,3){14}{\line(1,0){141}}
+\multiput(14,12)(7,0){20}{\line(0,1){39}}}
+\put(105,51){\circle*{1.85}}
+\put(49,48){\circle*{1.85}}
+\put(91,48){\circle*{1.85}}
+\put(140,48){\circle*{1.85}}
+\put(28,45){\circle*{1.85}}
+\put(70,45){\circle*{1.85}}
+\put(119,45){\circle*{1.85}}
+\put(56,42){\circle*{1.85}}
+\put(98,42){\circle*{1.85}}
+\put(147,42){\circle*{1.85}}
+\put(42,39){\circle*{1.85}}
+\put(84,39){\circle*{1.85}}
+\put(133,39){\circle*{1.85}}
+\put(21,36){\circle*{1.85}}
+\put(63,36){\circle*{1.85}}
+\put(112,36){\circle*{1.85}}
+\put(35,33){\circle*{1.85}}
+\put(77,33){\circle*{1.85}}
+\put(126,33){\circle*{1.85}}
+\put(14,30){\circle*{1.85}}
+\put(56,30){\circle*{1.85}}
+\put(105,30){\circle*{1.85}}
+\put(42,27){\circle*{1.85}}
+\put(91,27){\circle*{1.85}}
+\put(140,27){\circle*{1.85}}
+\put(21,24){\circle*{1.85}}
+\put(70,24){\circle*{1.85}}
+\put(119,24){\circle*{1.85}}
+\put(49,21){\circle*{1.85}}
+\put(98,21){\circle*{1.85}}
+\put(147,21){\circle*{1.85}}
+\put(35,18){\circle*{1.85}}
+\put(84,18){\circle*{1.85}}
+\put(133,18){\circle*{1.85}}
+\put(14,15){\circle*{1.85}}
+\put(63,15){\circle*{1.85}}
+\put(112,15){\circle*{1.85}}
+\put(28,12){\circle*{1.85}}
+\put(77,12){\circle*{1.85}}
+\put(126,12){\circle*{1.85}}
+\put(5,50){\makebox(0,0)[r]{\scriptsize 0}}
+\put(5,30){\makebox(0,0)[r]{\scriptsize 7}}
+\put(5,12){\makebox(0,0)[r]{\scriptsize 13}}
+\put(14,6){\makebox(0,0){\scriptsize 0}}
+\put(49,6){\makebox(0,0){\scriptsize 5}}
+\put(84,6){\makebox(0,0){\scriptsize 10}}
+\put(119,6){\makebox(0,0){\scriptsize 15}}
+\put(147,6){\makebox(0,0){\scriptsize 19}}
+\end{picture}
+\end{center}
+\caption{高 $14$、周长 $20$ 的圆柱展开图。第 $19$ 列接回第 $0$ 列。
+这里 $k=6$、$\pi=(4,1,5,3,0,2)$，布局 $EAMB$ 有 $40$ 个点。}\label{fig:example}
+\end{figure}
+
+\section{小周长与有限证书}\label{sec:finite}
+原论文在猜想 2.6 前记载了周长 $12$ 至 $17$ 的结论~\cite{KV}。
+表~\ref{tab:small} 给出八个具体证书。它们使用表~\ref{tab:blocks} 的列集，
+但采用表中逐行标出的排列。低高度的 $r=2$ 布局由对应的 $EAMB$ 删除首行得到。
+
+\begin{table}[htbp]\centering
+\caption{每份证书及其需核验的无序点对数}\label{tab:small}
+\small
+\begin{tabular}{rclrrr}
+\toprule
+$t$&布局&标签顺序&行数&点数&点对数\\
+\midrule
+12&$BB$&0,1,3,2&8&24&276\\
+13&$BB$&0,1,3,2&8&24&276\\
+13&$AMB$&0,2,1,3&9&26&325\\
+14&$EAMB$&0,2,3,1&10&28&378\\
+15&$BB$&0,1,2,4,3&10&30&435\\
+16&$BB$&0,1,2,4,3&10&30&435\\
+16&$AMB$&0,1,3,4,2&11&32&496\\
+17&$EAMB$&0,1,3,4,2&12&34&561\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[有限点对的核验]\label{lem:finite}
+表~\ref{tab:small} 中八个集合分别是其所在圆柱的互可见集。
+\end{lemma}
+\begin{proof}
+给定两个选中点 $u=(a,c)$、$v=(b,d)$，按需要交换次序使 $a\le b$。
+设 $L=\cycd(c,d)$，$h=b-a$。分别取满足 $c+\epsilon L\equiv d\pmod t$
+的方向 $\epsilon\in\{-1,1\}$。在矩形 $[0,h]\times[0,L]$ 中，将 $(i,j)$
+映为 $(a+i,c+\epsilon j\bmod t)$。以两端点之外的所有标记为障碍。
+对每个方向，令 $R_{0,0}=1$，把矩形外的值视为 $0$，其余格点递推为
+\[
+ R_{i,j}=\mathbf 1_{\{\text{该点不是障碍}\}}
+          \,\bigl(R_{i-1,j}\lor R_{i,j-1}\bigr).
+\]
+按 $i+j$ 归纳，$R_{i,j}=1$ 当且仅当存在一条从原点到 $(i,j)$ 的单调避障路径。
+圆柱上的最短路恰作 $h$ 个同向纵步和 $L$ 个沿同一条最短弧的横步。
+因此至少一个允许方向满足 $R_{h,L}=1$，当且仅当这对点互可见。
+当两列相对时两个方向都纳入检验，当 $L=0$ 时二者给出同一条列路径。
+
+随稿脚本 \texttt{scripts/check\_small.py} 按此递推遍历表中全部 $3\,182$ 对点。
+八个构造均得到表中点数，每对点都通过上述判定。形式化附件另为每一对点提供一条具体路径，
+由 Lean 核对它的边、内部顶点和最短性。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+当 $t\ge18$ 时，结论来自命题~\ref{prop:large}。当 $12\le t\le17$ 时，
+引理~\ref{lem:finite} 给出两个临界高度的构造。余数 $2$ 时从上端删除单点行，余下各行均有三点；
+引理~\ref{lem:threshold} 中的单调性保证其互可见。再次应用该引理即可推广至全部高度。
+\end{proof}
+
+\paragraph*{形式化复核}
+随稿工程在 Lean 4.19.0 中以图的边和实际路径定义最短性。
+定理~\ref{thm:main} 对应的声明为
+\begin{center}\small\ttfamily Cylinder.mutualVisibilityNumber\_eq\end{center}
+该定理同时给出上界和取等构造。大周长部分使用本稿给出的矩形路径证明，逐类核验表~\ref{tab:blocks} 的布局。
+小周长的路径证书由内核逐步检查。工程仅依赖 Lean 自带库，复现说明见形式化附件。
+本文仍待独立同行审阅。
+
+\begin{thebibliography}{9}
+\bibitem{KV}
+D. Kor\v{z}e and A. Vesel, \emph{Mutual-visibility sets in Cartesian products of paths and cycles},
+Results Math. \textbf{79} (2024), article 116.
+\href{https://doi.org/10.1007/s00025-024-02139-x}{doi:10.1007/s00025-024-02139-x}.
+\href{https://arxiv.org/abs/2309.15201}{arXiv:2309.15201}, submitted September 26, 2023.
+\bibitem{fault}
+S. Cicerone, G. Di Stefano, S. Klav\v{z}ar and G. Zhang,
+\emph{Fault-tolerant mutual-visibility: Complexity and solutions for grid-like networks},
+Networks (2026). \href{https://doi.org/10.1002/net.70074}{doi:10.1002/net.70074}.
+\end{thebibliography}
+\end{document}

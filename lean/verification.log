@@ -1,0 +1,31 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+PASS Cylinder
+PASS Certificates
+PASS Distance
+PASS Separation
+PASS Upper
+PASS Threshold
+PASS Rectangle
+PASS Chart
+PASS Criterion
+PASS Layout
+PASS Bands
+PASS PlainZero
+PASS PlainOne
+PASS JoinedOne
+PASS JoinedTwo
+PASS CappedTwo
+PASS Small
+PASS ShortCases
+PASS FiniteTheorem
+'Cylinder.small_circumferences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cylinder.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cylinder.from_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Main
+'Cylinder.mutualVisibilityNumber_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cylinder.cylinder_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Audit
+'Cylinder.mutualVisibilityNumber_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Audit --trust=0
+'Cylinder.mutualVisibilityNumber_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+All 21 source modules, negative controls and the axiom audit passed.
